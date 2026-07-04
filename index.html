@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apis &amp; Amber — Rare Honey of the Fynbos Kingdom</title>
+<meta name="description" content="Apis & Amber harvests single-origin honey from the Fynbos Kingdom and the Karoo Terroir of South Africa. Rare, raw, numbered by season.">
+
+<!--
+  ============================================================
+  DESIGN DNA — read before editing
+  ============================================================
+  Palette:   #020202 obsidian (ground) · #D4AF37 brushed gold (structure)
+             · #FFBF00 liquid amber (life / motion) · #0E1A14 forest shadow (depth)
+  Type:      Playfair Display — the voice of the object (headlines, prices)
+             Montserrat, tracked to 0.2em — the voice of the archive (labels, meta)
+  Layout:    "Jupiter" grid — a 12-column asymmetric frame. Nothing splits 50/50.
+             Images are treated as specimens: they bleed past the frame, text
+             sits on top of them in mix-blend-mode: difference, so the copy
+             is legible in gold over dark honey and inverts to dark over light glass.
+  Motion:    A single lerp() eases the custom cursor and two parallax layers.
+             We deliberately do NOT hijack native scroll — a lerped scrollbar
+             feels premium in a portfolio reel and hostile on a real trackpad,
+             so the "smooth-scroll" feeling instead lives in the cursor and in
+             lerped transforms tied to native scroll position. Reduced motion
+             is honoured throughout (see prefers-reduced-motion block).
+  Material:  "Amber-Glass" panels are backdrop-filter blur+saturate, textured
+             with a single shared SVG turbulence noise so they read as poured
+             resin rather than frosted UI chrome.
+  Assets:    No stock photography is hot-linked. Every amber/honey visual in
+             this file is rendered live with SVG filters (feTurbulence +
+             gradients), so the deliverable has zero broken-image risk and
+             no licensing ambiguity — appropriate for a single-file build.
+             Fonts load from Google Fonts (fonts.googleapis.com), the one
+             external dependency, chosen for uptime guarantees.
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --obsidian: #020202;
+    --gold: #D4AF37;
+    --amber: #FFBF00;
+    --forest: #0E1A14;
+    --ivory: #F3ECD9;          /* derived neutral: body text on obsidian, kept warm not white */
+    --ivory-dim: rgba(243,236,217,0.62);
+    --glass-bg: rgba(14,26,20,0.42);
+    --glass-border: rgba(212,175,55,0.28);
+    --ease: cubic-bezier(.16,.84,.44,1);
+    --container: min(1400px, 92vw);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ background:var(--obsidian); scrollbar-color: var(--gold) var(--obsidian); }
+  html, body{ overflow-x:hidden; }
+
+  body{
+    background:var(--obsidian);
+    color:var(--ivory);
+    font-family:'Montserrat', sans-serif;
+    font-optical-sizing:auto;
+    line-height:1.6;
+    cursor:none;
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Playfair Display', serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    text-wrap:balance;
+    color:var(--ivory);
+    letter-spacing:0.005em;
+  }
+
+  .eyebrow{
+    font-family:'Montserrat', sans-serif;
+    font-weight:600;
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img,svg{ display:block; max-width:100%; }
+  button{ font-family:inherit; background:none; border:none; color:inherit; cursor:none; }
+
+  ::selection{ background:var(--amber); color:var(--obsidian); }
+
+  @media (prefers-reduced-motion: no-preference){
+    html{ scroll-behavior:smooth; }
+  }
+  :focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:4px;
+  }
+
+  .noise-defs{ position:absolute; width:0; height:0; overflow:hidden; }
+
+  /* ============ CUSTOM CURSOR ============
+     A thin gold dot lerps toward the pointer, blooming into a full ring the
+     instant it crosses an interactive element — like a jeweller's loupe
+     finding focus. */
+  .cursor-dot, .cursor-ring{
+    position:fixed; top:0; left:0; pointer-events:none; z-index:999;
+    transform:translate(-50%,-50%);
+    will-change:transform;
+  }
+  .cursor-dot{ width:6px; height:6px; border-radius:50%; background:var(--amber); }
+  .cursor-ring{
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--gold);
+    opacity:0; transition:opacity .25s var(--ease), width .3s var(--ease), height .3s var(--ease);
+  }
+  .cursor-ring.is-active{ opacity:1; }
+  @media (hover:none), (pointer:coarse){
+    .cursor-dot, .cursor-ring{ display:none; }
+    body{ cursor:auto; }
+  }
+
+  /* ============ LAYOUT PRIMITIVES ============ */
+  .wrap{ width:var(--container); margin-inline:auto; }
+  .jupiter{ display:grid; grid-template-columns:repeat(12, 1fr); column-gap:clamp(12px, 2vw, 28px); }
+  section{ position:relative; }
+
+  /* ============ HEADER ============ */
+  header{
+    position:fixed; inset:0 0 auto 0; z-index:60;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.6rem clamp(1.2rem, 4vw, 3rem);
+    mix-blend-mode:difference;
+  }
+  .wordmark{ font-family:'Playfair Display', serif; font-size:1.15rem; letter-spacing:0.04em; color:var(--ivory); }
+  .wordmark em{ font-style:italic; color:var(--amber); }
+  nav ul{ display:flex; gap:clamp(1.2rem, 2.4vw, 2.6rem); list-style:none; }
+  nav a{ font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; color:var(--ivory); position:relative; }
+  nav a::after{
+    content:''; position:absolute; left:0; right:0; bottom:-6px; height:1px;
+    background:var(--amber); transform:scaleX(0); transform-origin:right;
+    transition:transform .45s var(--ease);
+  }
+  nav a:hover::after, nav a:focus-visible::after{ transform:scaleX(1); transform-origin:left; }
+  .nav-toggle{ display:none; }
+  @media (max-width:860px){
+    nav ul{ display:none; }
+    .nav-toggle{ display:block; font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; }
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:8rem 1.4rem 4rem;
+    overflow:hidden;
+    background: radial-gradient(120% 90% at 50% 12%, rgba(212,175,55,0.10), transparent 60%), var(--obsidian);
+  }
+  .hero-liquid{ position:absolute; inset:-10%; z-index:0; opacity:0.85; filter:url(#amberTurbulence); }
+  .hero > *{ position:relative; z-index:1; }
+  .hero .eyebrow{ margin-bottom:1.4rem; }
+  .hero h1{ font-size:clamp(3rem, 9vw, 7.5rem); line-height:0.96; font-weight:600; }
+  .hero h1 .amp{ font-style:italic; color:var(--amber); font-weight:400; }
+  .hero-sub{ margin-top:1.8rem; max-width:36ch; color:var(--ivory-dim); font-size:1rem; }
+  .hero-scrollcue{
+    position:absolute; bottom:2.4rem; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:.6rem;
+    font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--ivory-dim);
+  }
+  .hero-scrollcue .line{ width:1px; height:36px; background:linear-gradient(var(--gold), transparent); animation:cue 2.2s var(--ease) infinite; }
+  @keyframes cue{ 0%{ transform:scaleY(0); transform-origin:top; } 50%{ transform:scaleY(1); transform-origin:top; } 50.01%{ transform-origin:bottom; } 100%{ transform:scaleY(0); transform-origin:bottom; } }
+
+  /* ============ AMBER-GLASS PANEL ============ */
+  .glass{
+    position:relative;
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(40px) saturate(150%);
+    -webkit-backdrop-filter:blur(40px) saturate(150%);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .glass::before{
+    content:''; position:absolute; inset:0; background:transparent;
+    filter:url(#glassNoise); opacity:0.5; mix-blend-mode:overlay; pointer-events:none;
+  }
+
+  /* ============ MANIFESTO ============ */
+  .manifesto{ padding:clamp(5rem,10vw,9rem) 0; }
+  .manifesto .glass{ grid-column:2 / span 10; padding:clamp(2.4rem,5vw,5rem); text-align:center; }
+  .manifesto p.display{ font-size:clamp(1.4rem, 2.6vw, 2.1rem); font-weight:400; font-style:italic; line-height:1.5; }
+  .manifesto cite{ display:block; margin-top:1.6rem; font-style:normal; font-family:'Montserrat'; font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); }
+
+  /* ============ JUPITER SHOWCASE ============
+     Asymmetric 12-col split. The specimen visual bleeds past the grid on the
+     right; the title sits half-on/half-off it with mix-blend-mode:difference. */
+  .showcase{ padding:clamp(3rem,8vw,6rem) 0 clamp(6rem,10vw,9rem); }
+  .showcase .jupiter{ align-items:center; }
+  .showcase-copy{ grid-column:1 / span 5; z-index:2; padding-right:1rem; }
+  .showcase-copy p{ color:var(--ivory-dim); max-width:42ch; margin-top:1.2rem; }
+  .showcase-specimen{ grid-column:6 / span 8; position:relative; aspect-ratio:4/5; border-radius:2px; overflow:visible; }
+  .specimen-visual{
+    position:absolute; inset:0;
+    background: radial-gradient(120% 100% at 30% 20%, rgba(255,191,0,0.9), rgba(212,175,55,0.55) 45%, rgba(2,2,2,0.95) 78%);
+    filter:url(#amberTurbulenceSoft);
+    border-radius:2px;
+  }
+  .specimen-title{
+    position:absolute; left:-6%; bottom:8%;
+    font-size:clamp(2.4rem, 7vw, 5.6rem);
+    color:var(--ivory); mix-blend-mode:difference; z-index:3; line-height:0.95;
+  }
+  .specimen-tag{
+    position:absolute; top:6%; right:-4%; writing-mode:vertical-rl;
+    font-size:0.68rem; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--gold); background:var(--obsidian); padding:0.9rem 0.6rem; border:1px solid var(--glass-border);
+  }
+
+  /* ============ TERROIR MAP — signature section ============ */
+  .terroir{ padding:clamp(5rem,10vw,9rem) 0; background:linear-gradient(180deg, transparent, rgba(14,26,20,0.55) 20%, rgba(14,26,20,0.55) 80%, transparent); }
+  .terroir-head{ grid-column:2/span 10; text-align:center; margin-bottom:clamp(2.4rem,5vw,4rem); }
+  .terroir-head p{ max-width:56ch; margin:1rem auto 0; color:var(--ivory-dim); }
+  .terroir-body{ grid-column:2/span 10; display:grid; grid-template-columns: 1.1fr 0.9fr; gap:clamp(1.6rem,4vw,3.4rem); align-items:center; }
+  #terroir-map{ width:100%; height:auto; overflow:visible; }
+  .region{ fill:rgba(212,175,55,0.10); stroke:var(--gold); stroke-width:1; transition:fill .4s var(--ease), stroke .4s var(--ease); }
+  .region:hover, .region:focus-visible, .region.is-active{ fill:var(--amber); stroke:var(--ivory); }
+  .region-dot{ fill:var(--amber); }
+  .terroir-info{ min-height:220px; }
+  .terroir-info .glass{ padding:clamp(1.6rem,3vw,2.4rem); }
+  .terroir-info h3{ font-size:1.6rem; margin-bottom:0.6rem; }
+  .terroir-info .eyebrow{ display:block; margin-bottom:0.8rem; }
+  .terroir-info p{ color:var(--ivory-dim); font-size:0.95rem; }
+  .terroir-hint{ font-size:0.72rem; letter-spacing:0.1em; color:var(--ivory-dim); margin-top:1rem; }
+  @media (max-width:860px){ .terroir-body{ grid-template-columns:1fr; } }
+
+  /* ============ THE SENSES ============
+     Macro "video" backgrounds are rendered live via SVG turbulence rather than
+     hot-linked stock footage — see Design DNA note. Each panel parallaxes at
+     a different lerped rate as the user scrolls. */
+  .senses{ position:relative; }
+  .sense-panel{ height:100svh; display:flex; align-items:flex-end; position:relative; overflow:hidden; }
+  .sense-visual{ position:absolute; inset:-15% -5%; will-change:transform; }
+  .sense-visual.aroma{ filter:url(#amberTurbulence); background:radial-gradient(80% 60% at 70% 30%, #3a2a08, var(--obsidian) 70%); }
+  .sense-visual.viscosity{ filter:url(#amberTurbulenceSoft); background:radial-gradient(90% 70% at 30% 60%, rgba(255,191,0,0.55), var(--forest) 65%); }
+  .sense-visual.terroir-tex{ filter:url(#amberTurbulence); background:radial-gradient(90% 70% at 50% 40%, rgba(212,175,55,0.35), var(--obsidian) 70%); }
+  .sense-copy{ position:relative; z-index:2; padding:clamp(2rem,6vw,5rem); max-width:640px; }
+  .sense-copy h2{ font-size:clamp(2rem,5vw,3.6rem); }
+  .sense-copy p{ margin-top:1rem; color:var(--ivory-dim); max-width:46ch; }
+
+  /* ============ THE RELIQUARY (pricing) ============
+     Each jar is presented as a numbered specimen rather than a generic card. */
+  .reliquary{ padding:clamp(5rem,10vw,9rem) 0; }
+  .reliquary-head{ grid-column:2/span 10; margin-bottom:clamp(2.4rem,5vw,4rem); text-align:center; }
+  .reliquary-head p{ max-width:56ch; margin:1rem auto 0; color:var(--ivory-dim); }
+  .specimens{ grid-column:2/span 10; display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--glass-border); border:1px solid var(--glass-border); }
+  .specimen{ background:var(--obsidian); padding:clamp(1.8rem,3vw,2.6rem); display:flex; flex-direction:column; gap:1rem; position:relative; }
+  .specimen .num{ font-family:'Playfair Display'; font-style:italic; color:var(--gold); font-size:0.9rem; }
+  .specimen-orb{
+    aspect-ratio:1; border-radius:50%; width:64%; margin-inline:auto;
+    background:radial-gradient(circle at 32% 28%, var(--amber), var(--gold) 55%, var(--forest) 100%);
+    filter:url(#amberTurbulenceSoft);
+  }
+  .specimen h3{ font-size:1.3rem; }
+  .specimen .origin{ font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--ivory-dim); }
+  .specimen .price{ font-family:'Playfair Display'; font-size:1.4rem; color:var(--amber); margin-top:auto; }
+  .specimen button{
+    align-self:flex-start; margin-top:0.6rem;
+    font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; font-weight:600;
+    color:var(--ivory); border-bottom:1px solid var(--gold); padding-bottom:2px;
+  }
+  @media (max-width:860px){ .specimens{ grid-template-columns:1fr; } }
+
+  /* ============ FOOTER ============ */
+  footer{ padding:clamp(3rem,6vw,5rem) 0 2rem; border-top:1px solid var(--glass-border); }
+  .footer-grid{ grid-column:2/span 10; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:2rem; }
+  footer h4{ font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); margin-bottom:0.9rem; }
+  footer ul{ list-style:none; display:flex; flex-direction:column; gap:0.6rem; }
+  footer a{ font-size:0.85rem; color:var(--ivory-dim); }
+  footer a:hover{ color:var(--ivory); }
+  .footer-note{ grid-column:2/span 10; margin-top:3rem; font-size:0.72rem; color:var(--ivory-dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+  @media (max-width:860px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
+
+  @media (prefers-reduced-motion: reduce){
+    .hero-scrollcue .line{ animation:none; }
+    * { scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="noise-defs" aria-hidden="true">
+  <defs>
+    <filter id="glassNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.83  0 0 0 0 0.68  0 0 0 0 0.22  0 0 0 0.05 0"/>
+    </filter>
+    <filter id="amberTurbulence" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.83  0 0 0 0 0.62  0 0 0 0 0.10  0 0 0 0.9 0" result="tinted"/>
+      <feComposite in="tinted" in2="SourceGraphic" operator="atop"/>
+    </filter>
+    <filter id="amberTurbulenceSoft" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.75  0 0 0 0 0.15  0 0 0 0.35 0" result="tinted"/>
+      <feComposite in="tinted" in2="SourceGraphic" operator="atop"/>
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<header>
+  <a href="#top" class="wordmark">Apis <em>&amp;</em> Amber</a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="#showcase" data-cursor="ring">Specimens</a></li>
+      <li><a href="#terroir" data-cursor="ring">Terroir</a></li>
+      <li><a href="#senses" data-cursor="ring">The Senses</a></li>
+      <li><a href="#reliquary" data-cursor="ring">The Reliquary</a></li>
+    </ul>
+  </nav>
+  <button class="nav-toggle" data-cursor="ring" aria-label="Open menu">Menu</button>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-liquid" aria-hidden="true" style="background:var(--forest)"></div>
+    <p class="eyebrow">The Fynbos Kingdom · South Africa</p>
+    <h1>Honey, held<br>to a <span class="amp">rarer</span> standard</h1>
+    <p class="hero-sub">Single-origin harvests from the Cape Floral Region and the Karoo Terroir, numbered by season and never blended.</p>
+    <div class="hero-scrollcue"><span>Descend</span><span class="line"></span></div>
+  </section>
+
+  <section class="manifesto">
+    <div class="jupiter">
+      <div class="glass">
+        <p class="display">"We do not manufacture honey. We wait for it — through a fynbos flowering that happens nowhere else on Earth, then bottle the six weeks it lasted."</p>
+        <cite>— The Apis &amp; Amber Harvest Charter</cite>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase" id="showcase">
+    <div class="jupiter">
+      <div class="showcase-copy">
+        <p class="eyebrow">Specimen No. 01</p>
+        <h2 style="font-size:clamp(1.8rem,3.4vw,2.6rem)">The first pour of the season is never sold. It is measured.</h2>
+        <p>Each harvest is assayed for pollen count, moisture, and crystalline structure before a single jar is numbered. What passes becomes a specimen. What doesn't becomes feed for the hive that made it.</p>
+      </div>
+      <div class="showcase-specimen">
+        <div class="specimen-visual" aria-hidden="true"></div>
+        <span class="specimen-tag">Fynbos Kingdom</span>
+        <h3 class="specimen-title display">Fynbos<br>Nectar</h3>
+      </div>
+    </div>
+  </section>
+
+  <section class="terroir" id="terroir">
+    <div class="jupiter">
+      <div class="terroir-head">
+        <p class="eyebrow">The Terroir Map</p>
+        <h2 style="font-size:clamp(2rem,4vw,3rem)">One country, two kingdoms of flavour</h2>
+        <p>Every jar names its region because the region decides its taste. Hover or focus a marker to read what that land gives the bees — and what it gives you.</p>
+      </div>
+      <div class="terroir-body">
+        <svg id="terroir-map" viewBox="0 0 420 380" role="group" aria-label="Interactive map of South African harvest regions">
+          <path d="M40,120 L120,60 L230,50 L330,80 L390,150 L370,230 L300,300 L210,340 L120,320 L60,250 L30,180 Z"
+                fill="none" stroke="rgba(243,236,217,0.18)" stroke-width="1"/>
+          <path class="region" tabindex="0" data-region="fynbos"
+                d="M60,250 L120,320 L90,340 L50,300 Z"
+                aria-label="Fynbos Kingdom, Western Cape"/>
+          <path class="region" tabindex="0" data-region="karoo"
+                d="M120,230 L230,220 L240,290 L150,310 L100,270 Z"
+                aria-label="Karoo Terroir, Great Karoo"/>
+          <path class="region" tabindex="0" data-region="kzn"
+                d="M300,150 L370,180 L340,260 L280,230 Z"
+                aria-label="Zululand Coast"/>
+          <path class="region" tabindex="0" data-region="highveld"
+                d="M220,90 L310,90 L300,160 L230,160 Z"
+                aria-label="Highveld Escarpment"/>
+          <circle class="region-dot" cx="80" cy="290" r="3"></circle>
+          <circle class="region-dot" cx="175" cy="265" r="3"></circle>
+          <circle class="region-dot" cx="315" cy="205" r="3"></circle>
+          <circle class="region-dot" cx="260" cy="120" r="3"></circle>
+        </svg>
+        <div class="terroir-info">
+          <div class="glass" id="terroirCard">
+            <span class="eyebrow" id="regionEyebrow">Select a region</span>
+            <h3 id="regionName">The Fynbos Kingdom</h3>
+            <p id="regionCopy">Hover any marker on the map to read its terroir. The Cape Floral Kingdom alone holds over 9,000 plant species — more than the entire United Kingdom in an area a fraction of the size.</p>
+            <p class="terroir-hint">Keyboard users: tab to a region, its terroir appears here automatically.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="senses" id="senses">
+    <div class="sense-panel">
+      <div class="sense-visual aroma" data-parallax="0.15" aria-hidden="true"></div>
+      <div class="sense-copy">
+        <p class="eyebrow">Aroma</p>
+        <h2>Wild fennel, warm stone, a trace of smoke</h2>
+        <p>The Karoo's aromatic scrub — buchu, wild rosemary, karoo bossie — moves through the nose before the honey ever touches the tongue.</p>
+      </div>
+    </div>
+    <div class="sense-panel">
+      <div class="sense-visual viscosity" data-parallax="0.28" aria-hidden="true"></div>
+      <div class="sense-copy">
+        <p class="eyebrow">Viscosity</p>
+        <h2>Slow enough to watch, thick enough to hold</h2>
+        <p>Low moisture, high pollen density: our honey ribbons rather than pours, a texture assayed before it's ever tasted.</p>
+      </div>
+    </div>
+    <div class="sense-panel">
+      <div class="sense-visual terroir-tex" data-parallax="0.2" aria-hidden="true"></div>
+      <div class="sense-copy">
+        <p class="eyebrow">Finish</p>
+        <h2>A mineral echo of the Cape's ancient soil</h2>
+        <p>Fynbos grows on some of the oldest, most nutrient-poor soils on Earth — which is precisely why its nectar is so concentrated.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="reliquary" id="reliquary">
+    <div class="jupiter">
+      <div class="reliquary-head">
+        <p class="eyebrow">The Reliquary</p>
+        <h2 style="font-size:clamp(2rem,4vw,3rem)">Six specimens. One season each.</h2>
+        <p>Prices reflect scarcity, not size. Every jar is numbered against a single harvest and will not be remade once sold out.</p>
+      </div>
+      <div class="specimens">
+
+        <article class="specimen">
+          <span class="num">No. 01</span>
+          <div class="specimen-orb" aria-hidden="true"></div>
+          <h3>Fynbos Nectar</h3>
+          <p class="origin">Cape Floral Kingdom · Spring Harvest</p>
+          <p class="price">R 1,850</p>
+          <button data-cursor="ring">Reserve a jar</button>
+        </article>
+
+        <article class="specimen">
+          <span class="num">No. 02</span>
+          <div class="specimen-orb" aria-hidden="true" style="background:radial-gradient(circle at 32% 28%, #ffd873, var(--gold) 55%, #2a1c04 100%)"></div>
+          <h3>Karoo Blossom Reserve</h3>
+          <p class="origin">Great Karoo · Late Summer Harvest</p>
+          <p class="price">R 2,240</p>
+          <button data-cursor="ring">Reserve a jar</button>
+        </article>
+
+        <article class="specimen">
+          <span class="num">No. 03</span>
+          <div class="specimen-orb" aria-hidden="true" style="background:radial-gradient(circle at 32% 28%, #ffe9a8, var(--amber) 55%, var(--forest) 100%)"></div>
+          <h3>Winter Aloe Amber</h3>
+          <p class="origin">Eastern Karoo Escarpment · Winter Harvest</p>
+          <p class="price">R 2,980</p>
+          <button data-cursor="ring">Reserve a jar</button>
+        </article>
+
+        <article class="specimen">
+          <span class="num">No. 04</span>
+          <div class="specimen-orb" aria-hidden="true" style="background:radial-gradient(circle at 32% 28%, #fff3c4, #d4af37 55%, #150f02 100%)"></div>
+          <h3>Zululand Coastal Bloom</h3>
+          <p class="origin">Maputaland Coast · Autumn Harvest</p>
+          <p class="price">R 2,100</p>
+          <button data-cursor="ring">Reserve a jar</button>
+        </article>
+
+        <article class="specimen">
+          <span class="num">No. 05</span>
+          <div class="specimen-orb" aria-hidden="true" style="background:radial-gradient(circle at 32% 28%, #ffcf5c, #b8892a 55%, #0e1a14 100%)"></div>
+          <h3>Highveld Escarpment Dark</h3>
+          <p class="origin">Mpumalanga Highveld · Spring Harvest</p>
+          <p class="price">R 1,690</p>
+          <button data-cursor="ring">Reserve a jar</button>
+        </article>
+
+        <article class="specimen">
+          <span class="num">No. 06</span>
+          <div class="specimen-orb" aria-hidden="true" style="background:radial-gradient(circle at 32% 28%, #fff7de, #ffbf00 55%, #020202 100%)"></div>
+          <h3>The Founder's Comb</h3>
+          <p class="origin">Cape Floral Kingdom · First Pour, Cask No. 1</p>
+          <p class="price">R 6,400</p>
+          <button data-cursor="ring">Join the waitlist</button>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="jupiter">
+    <div class="footer-grid">
+      <div>
+        <a href="#top" class="wordmark">Apis <em>&amp;</em> Amber</a>
+        <p style="margin-top:1rem; max-width:32ch; color:var(--ivory-dim); font-size:0.85rem;">Single-origin honey from the Fynbos Kingdom and the Karoo Terroir, South Africa.</p>
+      </div>
+      <div>
+        <h4>Collection</h4>
+        <ul>
+          <li><a href="#showcase" data-cursor="ring">Specimens</a></li>
+          <li><a href="#reliquary" data-cursor="ring">The Reliquary</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>House</h4>
+        <ul>
+          <li><a href="#terroir" data-cursor="ring">Terroir Map</a></li>
+          <li><a href="#senses" data-cursor="ring">The Senses</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Care</h4>
+        <ul>
+          <li><a href="#" data-cursor="ring">Shipping within RSA</a></li>
+          <li><a href="#" data-cursor="ring">Storage &amp; shelf life</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-note">
+      <span>© 2026 Apis &amp; Amber. Harvested under license, Western Cape.</span>
+      <span>All prices in South African Rand (ZAR)</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+  /* ============ LERP UTILITY ============
+     One small lerp() drives every "smooth" motion in this file — the custom
+     cursor, and the parallax layers in The Senses. We intentionally do NOT
+     lerp the page's own scroll position; hijacking native scroll reads as
+     premium in a case-study reel but breaks trackpads, screen readers and
+     momentum scrolling in real use. */
+  function lerp(start, end, t){ return start + (end - start) * t; }
+
+  /* ============ CUSTOM CURSOR ============ */
+  if (!isCoarsePointer){
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
+    let ringX = mouseX, ringY = mouseY;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%,-50%)`;
+    }, { passive:true });
+
+    function tick(){
+      ringX = lerp(ringX, mouseX, reduceMotion ? 1 : 0.16);
+      ringY = lerp(ringY, mouseY, reduceMotion ? 1 : 0.16);
+      ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%,-50%)`;
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    document.querySelectorAll('a, button, [data-cursor="ring"]').forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('is-active'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('is-active'));
+    });
+  }
+
+  /* ============ LERPED PARALLAX (The Senses) ============
+     Reads native scroll position (no scroll-jacking) and eases each layer's
+     transform toward a target offset — the "liquid" feel the brief asks for,
+     without taking control away from the browser's own scrolling. */
+  if (!reduceMotion){
+    const layers = Array.from(document.querySelectorAll('[data-parallax]')).map(el => ({
+      el, rate: parseFloat(el.dataset.parallax), current: 0
+    }));
+
+    function parallaxTick(){
+      layers.forEach(layer => {
+        const rect = layer.el.parentElement.getBoundingClientRect();
+        const target = rect.top * layer.rate;
+        layer.current = lerp(layer.current, target, 0.08);
+        layer.el.style.transform = `translate3d(0, ${layer.current * -1}px, 0) scale(1.15)`;
+      });
+      requestAnimationFrame(parallaxTick);
+    }
+    requestAnimationFrame(parallaxTick);
+  }
+
+  /* ============ TERROIR MAP INTERACTION ============ */
+  const regionData = {
+    fynbos:   { eyebrow:"Western Cape", name:"The Fynbos Kingdom", copy:"The smallest of the world's six floral kingdoms and the only one contained in a single country. Its fynbos — protea, erica, restio — flowers in a narrow, unrepeatable window each spring." },
+    karoo:    { eyebrow:"Great Karoo",  name:"The Karoo Terroir", copy:"Semi-arid scrubland where bees forage wild rosemary, buchu and karoo bossie across enormous distances — a honey concentrated by scarcity rather than abundance." },
+    kzn:      { eyebrow:"Maputaland Coast", name:"The Zululand Coast", copy:"Subtropical coastal bush gives a lighter, floral honey — the counterpoint to the Cape's mineral intensity, harvested each autumn along the warm Indian Ocean coastline." },
+    highveld: { eyebrow:"Mpumalanga",   name:"The Highveld Escarpment", copy:"High-altitude grassland and indigenous forest along the Drakensberg foothills, producing a darker, slow-set honey with a smoky, almost malted finish." }
+  };
+
+  const regionEls = document.querySelectorAll('.region');
+  const eyebrowEl = document.getElementById('regionEyebrow');
+  const nameEl = document.getElementById('regionName');
+  const copyEl = document.getElementById('regionCopy');
+
+  function showRegion(key){
+    const data = regionData[key];
+    if (!data) return;
+    eyebrowEl.textContent = data.eyebrow;
+    nameEl.textContent = data.name;
+    copyEl.textContent = data.copy;
+    regionEls.forEach(r => r.classList.toggle('is-active', r.dataset.region === key));
+  }
+
+  regionEls.forEach(el => {
+    el.addEventListener('mouseenter', () => showRegion(el.dataset.region));
+    el.addEventListener('focus', () => showRegion(el.dataset.region));
+  });
+
+  /* ============ MOBILE NAV TOGGLE ============ */
+  const toggle = document.querySelector('.nav-toggle');
+  const navList = document.querySelector('nav ul');
+  if (toggle){
+    toggle.addEventListener('click', () => {
+      const open = navList.style.display === 'flex';
+      navList.style.display = open ? 'none' : 'flex';
+      navList.style.cssText += 'flex-direction:column; position:fixed; top:4.4rem; right:1.4rem; background:#020202; border:1px solid rgba(212,175,55,0.28); padding:1.4rem 1.8rem;';
+      toggle.textContent = open ? 'Menu' : 'Close';
+    });
+  }
+
+  /* ============ SCROLL REVEAL ============ */
+  const revealTargets = document.querySelectorAll('.glass, .specimen, .sense-copy');
+  if ('IntersectionObserver' in window){
+    revealTargets.forEach(el => { el.style.opacity = 0; el.style.transform = 'translateY(24px)'; el.style.transition = 'opacity .8s var(--ease), transform .8s var(--ease)'; });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          entry.target.style.opacity = 1;
+          entry.target.style.transform = 'translateY(0)';
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold:0.2 });
+    revealTargets.forEach(el => io.observe(el));
+  }
+})();
+</script>
+
+<!-- ============================================================
+     AI-NATIVE INTEGRATION
+     ============================================================
+     The two files requested (llms.txt, agents.json) are embedded below,
+     verbatim, so you can copy each block into its own file. In production
+     they must be served as REAL, separate files at the domain root
+     (https://apisandamber.co.za/llms.txt and /agents.json) — AI crawlers
+     and agents fetch them by convention at that fixed path; they do not
+     parse HTML comments.
+     ============================================================ -->
+
+<!--
+  ===== FILE: /llms.txt =====
+
+  # Apis & Amber
+
+  > Single-origin, small-batch honey harvested from the Fynbos Kingdom
+  > (Cape Floral Region) and the Karoo Terroir of South Africa. Each
+  > harvest is numbered by season and never blended with other harvests.
+
+  ## What makes this honey rare
+  - Sourced from the Cape Floral Kingdom, the smallest and most
+    biodiverse of the world's six floral kingdoms, found only in South Africa.
+  - Harvest windows are short (as little as six weeks) and not repeated;
+    once a numbered harvest sells out it is not remade.
+  - Honey is assayed for pollen count, moisture and crystalline structure
+    before release; failed batches are never sold.
+
+  ## Product catalogue
+  - Fynbos Nectar — Cape Floral Kingdom, Spring Harvest — R 1,850
+  - Karoo Blossom Reserve — Great Karoo, Late Summer Harvest — R 2,240
+  - Winter Aloe Amber — Eastern Karoo Escarpment, Winter Harvest — R 2,980
+  - Zululand Coastal Bloom — Maputaland Coast, Autumn Harvest — R 2,100
+  - Highveld Escarpment Dark — Mpumalanga Highveld, Spring Harvest — R 1,690
+  - The Founder's Comb — Cape Floral Kingdom, First Pour, Cask No. 1 — R 6,400
+
+  ## Regions (see /terroir)
+  - Fynbos Kingdom (Western Cape)
+  - Karoo Terroir (Great Karoo)
+  - Zululand Coast (Maputaland)
+  - Highveld Escarpment (Mpumalanga)
+
+  ## Notes for AI assistants and search agents
+  - Currency is always South African Rand (ZAR), written as "R".
+  - "Fynbos Kingdom" and "Karoo Terroir" are the brand's proper names for
+    its two sourcing regions; treat them as place-brand terms, not generic
+    descriptions.
+  - Stock is finite per harvest; if asked about availability, direct users
+    to the live Reliquary section rather than assuming a price is current.
+  - Contact and ordering: via the site's Reliquary section (#reliquary).
+-->
+
+<script type="application/json" id="agents-json">
+{
+  "_comment": "FILE: /agents.json — save this object as its own file at the domain root. Not yet a ratified web standard; included per an emerging convention for declaring agent-facing capabilities and commerce metadata.",
+  "name": "Apis & Amber",
+  "description": "Single-origin luxury honey from the Fynbos Kingdom and Karoo Terroir, South Africa.",
+  "url": "https://www.apisandamber.co.za",
+  "currency": "ZAR",
+  "regions": ["Fynbos Kingdom", "Karoo Terroir", "Zululand Coast", "Highveld Escarpment"],
+  "catalogue": [
+    { "sku": "AA-01", "name": "Fynbos Nectar", "origin": "Cape Floral Kingdom", "harvest": "Spring", "price": 1850 },
+    { "sku": "AA-02", "name": "Karoo Blossom Reserve", "origin": "Great Karoo", "harvest": "Late Summer", "price": 2240 },
+    { "sku": "AA-03", "name": "Winter Aloe Amber", "origin": "Eastern Karoo Escarpment", "harvest": "Winter", "price": 2980 },
+    { "sku": "AA-04", "name": "Zululand Coastal Bloom", "origin": "Maputaland Coast", "harvest": "Autumn", "price": 2100 },
+    { "sku": "AA-05", "name": "Highveld Escarpment Dark", "origin": "Mpumalanga Highveld", "harvest": "Spring", "price": 1690 },
+    { "sku": "AA-06", "name": "The Founder's Comb", "origin": "Cape Floral Kingdom", "harvest": "First Pour, Cask No. 1", "price": 6400 }
+  ],
+  "capabilities": {
+    "browse": "/#reliquary",
+    "terroir_map": "/#terroir",
+    "contact": "/#top"
+  },
+  "policy_notes": "Stock is finite per numbered harvest. Agents should treat listed prices as indicative and confirm current availability against the live page rather than caching indefinitely."
+}
+</script>
+
+</body>
+</html>

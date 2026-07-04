@@ -1,0 +1,21 @@
+{
+  "name": "Apis & Amber",
+  "description": "Single-origin luxury honey from the Fynbos Kingdom and Karoo Terroir, South Africa.",
+  "url": "https://www.apisandamber.co.za",
+  "currency": "ZAR",
+  "regions": ["Fynbos Kingdom", "Karoo Terroir", "Zululand Coast", "Highveld Escarpment"],
+  "catalogue": [
+    { "sku": "AA-01", "name": "Fynbos Nectar", "origin": "Cape Floral Kingdom", "harvest": "Spring", "price": 1850 },
+    { "sku": "AA-02", "name": "Karoo Blossom Reserve", "origin": "Great Karoo", "harvest": "Late Summer", "price": 2240 },
+    { "sku": "AA-03", "name": "Winter Aloe Amber", "origin": "Eastern Karoo Escarpment", "harvest": "Winter", "price": 2980 },
+    { "sku": "AA-04", "name": "Zululand Coastal Bloom", "origin": "Maputaland Coast", "harvest": "Autumn", "price": 2100 },
+    { "sku": "AA-05", "name": "Highveld Escarpment Dark", "origin": "Mpumalanga Highveld", "harvest": "Spring", "price": 1690 },
+    { "sku": "AA-06", "name": "The Founder's Comb", "origin": "Cape Floral Kingdom", "harvest": "First Pour, Cask No. 1", "price": 6400 }
+  ],
+  "capabilities": {
+    "browse": "/#reliquary",
+    "terroir_map": "/#terroir",
+    "contact": "/#top"
+  },
+  "policy_notes": "Stock is finite per numbered harvest. Agents should treat listed prices as indicative and confirm current availability against the live page rather than caching indefinitely."
+}

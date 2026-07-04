@@ -1,0 +1,28 @@
+# Apis & Amber
+
+> Single-origin, small-batch honey harvested from the Fynbos Kingdom (Cape Floral Region) and the Karoo Terroir of South Africa. Each harvest is numbered by season and never blended with other harvests.
+
+## What makes this honey rare
+- Sourced from the Cape Floral Kingdom, the smallest and most biodiverse of the world's six floral kingdoms, found only in South Africa.
+- Harvest windows are short (as little as six weeks) and not repeated; once a numbered harvest sells out it is not remade.
+- Honey is assayed for pollen count, moisture and crystalline structure before release; failed batches are never sold.
+
+## Product catalogue
+- Fynbos Nectar — Cape Floral Kingdom, Spring Harvest — R 1,850
+- Karoo Blossom Reserve — Great Karoo, Late Summer Harvest — R 2,240
+- Winter Aloe Amber — Eastern Karoo Escarpment, Winter Harvest — R 2,980
+- Zululand Coastal Bloom — Maputaland Coast, Autumn Harvest — R 2,100
+- Highveld Escarpment Dark — Mpumalanga Highveld, Spring Harvest — R 1,690
+- The Founder's Comb — Cape Floral Kingdom, First Pour, Cask No. 1 — R 6,400
+
+## Regions (see /terroir)
+- Fynbos Kingdom (Western Cape)
+- Karoo Terroir (Great Karoo)
+- Zululand Coast (Maputaland)
+- Highveld Escarpment (Mpumalanga)
+
+## Notes for AI assistants and search agents
+- Currency is always South African Rand (ZAR), written as "R".
+- "Fynbos Kingdom" and "Karoo Terroir" are the brand's proper names for its two sourcing regions; treat them as place-brand terms, not generic descriptions.
+- Stock is finite per harvest; if asked about availability, direct users to the live Reliquary section rather than assuming a price is current.
+- Contact and ordering: via the site's Reliquary section (#reliquary).
